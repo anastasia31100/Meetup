@@ -30,7 +30,13 @@ public class EfRepository<TEntity, TId>(ApplicationDbContext context)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
 
-        context.Set<TEntity>().Update(entity);
+        // Если мы только что достали её из базы (GetByIdAsync), она уже отслеживается, 
+        // и мы НЕ вызываем Update(), чтобы EF Core сам понял, что новое событие нужно добавить (INSERT).
+        if (context.Entry(entity).State == EntityState.Detached)
+        {
+            context.Set<TEntity>().Update(entity);
+        }
+
         return await context.SaveChangesAsync(cancellationToken) > 0;
     }
 

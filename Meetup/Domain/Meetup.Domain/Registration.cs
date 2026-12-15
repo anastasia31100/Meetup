@@ -37,8 +37,12 @@ public class Registration : Entity<Guid>
         if (Event.Started())
             throw new EventAlreadyStartedException(Event);
 
-        IsCancelled = true;
+        // Сначала удаляем (уменьшаем счетчик)
         Event.RemoveRegistration(this, requester);
+
+        // Потом ставим флаг
+        IsCancelled = true;
+
         return true;
     }
 
